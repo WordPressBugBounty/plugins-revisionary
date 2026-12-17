@@ -1,19 +1,19 @@
 <?php return array(
     'root' => array(
         'name' => '__root__',
-        'pretty_version' => 'v4.4.0',
-        'version' => '4.4.0.0',
-        'reference' => 'ce2ca379eaf8dd06dd94d478285aa2574ec5fc01',
+        'pretty_version' => 'dev-master',
+        'version' => 'dev-master',
+        'reference' => 'e6a38dbc52948f9c894269b4f158a15624a59e24',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'dev' => false,
+        'dev' => true,
     ),
     'versions' => array(
         '__root__' => array(
-            'pretty_version' => 'v4.4.0',
-            'version' => '4.4.0.0',
-            'reference' => 'ce2ca379eaf8dd06dd94d478285aa2574ec5fc01',
+            'pretty_version' => 'dev-master',
+            'version' => 'dev-master',
+            'reference' => 'e6a38dbc52948f9c894269b4f158a15624a59e24',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

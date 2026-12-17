@@ -93,22 +93,18 @@ class RVY_PostBlockEditUI {
     }
 
 	public static function act_object_guten_scripts() {
-        global $current_user, $revisionary, $post;
+        global $current_user, $revisionary, $pagenow, $post, $wp_version;
 
         // This hook runs on existing post editor screens, not post-new.php.
         $is_new_post = false;
 
-        if ('post-new.php' == $pagenow) {
+        if ('post-new.php' === ($pagenow ?? '')) {
             return;
         }
         
         if (empty($post)) {
             return;
         }
-
-        // The Add New screen already has an auto-draft ID when assets are enqueued.
-        // Pass its configuration now and let the editor wait for the first save.
-        $is_new_post = 'auto-draft' === $post->post_status;
 
 		if (!$type_obj = get_post_type_object($post->post_type)) {
             return;
@@ -125,7 +121,8 @@ class RVY_PostBlockEditUI {
 
         if (('revision' == $post->post_type) || rvy_in_revision_workflow($post)) {
             wp_enqueue_script('rvy_editor_save', RVY_URLPATH . '/admin/revision-editor-save.js', ['wp-data', 'wp-api-fetch', 'wp-editor'], PUBLISHPRESS_REVISIONS_VERSION, true);
-            wp_enqueue_script( 'rvy_object_edit', RVY_URLPATH . "/admin/rvy_revision-block-edit{$suffix}.js", array('jquery', 'jquery-form', 'rvy_editor_save', 'wp-a11y'), defined('PUBLISHPRESS_REVISIONS_PRO_VERSION') ? PUBLISHPRESS_REVISIONS_PRO_VERSION : PUBLISHPRESS_REVISIONS_VERSION, true );
+            wp_enqueue_script( 'rvy_object_edit', RVY_URLPATH . "/admin/rvy_revision-block-edit{$suffix}.js", array('jquery', 'jquery-form', 'rvy_editor_save', 'wp-a11y', 'wp-i18n'), defined('PUBLISHPRESS_REVISIONS_PRO_VERSION') ? PUBLISHPRESS_REVISIONS_PRO_VERSION : PUBLISHPRESS_REVISIONS_VERSION, true );
+            wp_set_script_translations('rvy_object_edit', 'revisionary', plugin_dir_path(REVISIONARY_FILE) . 'languages');
 
             $args = \PublishPress\Revisions\PostEditorWorkflowUI::revisionLinkParams(compact('post', 'do_pending_revisions', 'do_scheduled_revisions'));
 
@@ -217,6 +214,7 @@ class RVY_PostBlockEditUI {
             )
         );
 
+        $select_html = str_replace(["\n", "\r"], '', $select_html);
         ?>
 		<script type="text/javascript">
         /* <![CDATA[ */
@@ -228,7 +226,7 @@ class RVY_PostBlockEditUI {
                         + '<label for="rvy_post_author">' + '<?php esc_html_e("Author", 'revisionary');?>&nbsp;</label>'
                         + '</div>'
                         + "<div class='rvy-author-selection'>"
-                        + <?php echo wp_json_encode($select_html, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>
+                        + "<?php echo $select_html;  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"
                         + '</div>'
                     );
                 }
